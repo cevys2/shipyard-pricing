@@ -1,6 +1,8 @@
 """Server MCP read-only: Claude bisa mencari katalog harga & material langsung dari database.
 
-Jalankan dari folder backend (butuh .env yang sama dengan app):  python mcp_baca.py
+Jalankan dari folder backend:  python mcp_baca.py
+Butuh MCP_DATABASE_URL di backend/.env -- koneksi role `mcp_baca` (SELECT ke tabel harga saja,
+read-only di tingkat role). SQL pembuatnya ada di docs/role-mcp-baca.sql.
 Didaftarkan ke Claude lewat .mcp.json di root repo.
 
 Tidak ada satu pun jalur tulis di sini. Pencarian memakai fungsi yang sama dengan layar app
@@ -15,6 +17,18 @@ os.chdir(Path(__file__).parent)  # .env dibaca relatif ke folder backend
 
 from mcp.server.mcpserver import MCPServer  # noqa: E402
 from sqlalchemy import text  # noqa: E402
+
+from app.config import settings  # noqa: E402
+
+# Wajib role terbatas. Tidak jatuh ke DATABASE_URL backend: itu akses penuh, termasuk
+# tabel `users` milik Portal, dan pagar yang diam-diam terlewati sama dengan tidak ada.
+if not settings.mcp_database_url:
+    raise SystemExit(
+        "MCP_DATABASE_URL belum diisi di backend/.env. Isinya koneksi role mcp_baca, "
+        "bukan DATABASE_URL backend."
+    )
+# database.get_engine() mendahulukan env DATABASE_URL, jadi services.catalog/material ikut.
+os.environ["DATABASE_URL"] = settings.mcp_database_url
 
 from app.database import engine  # noqa: E402
 from app.services import catalog, material  # noqa: E402
@@ -76,7 +90,7 @@ def query(sql: str) -> list[dict]:
     with engine.connect() as conn:
         # Transaksi READ ONLY + snapshot sudah diambil (SELECT 1) -> Postgres menolak
         # SET TRANSACTION READ WRITE dan semua INSERT/UPDATE/DELETE/DDL.
-        # ponytail: role DB yang read-only adalah pagar yang sebenarnya; ini pagar app.
+        # Pagar app; pagar yang sebenarnya role mcp_baca (default_transaction_read_only).
         conn.execute(text("SET TRANSACTION READ ONLY"))
         conn.execute(text("SET LOCAL statement_timeout = '15s'"))
         conn.execute(text("SELECT 1"))

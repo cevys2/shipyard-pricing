@@ -5,6 +5,8 @@ class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")
 
     database_url: str = ""
+    # Dipakai mcp_baca.py saja: koneksi dengan role mcp_baca (SELECT ke tabel harga saja).
+    mcp_database_url: str = ""
     # MUST match Portal backend's JWT_SECRET exactly - Portal issues the
     # token at login, shipyard-pricing only verifies it.
     jwt_secret: str
