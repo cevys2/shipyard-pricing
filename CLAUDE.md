@@ -259,7 +259,10 @@ backend** -- layar membaca `tampilkan_ringkas`/`alasan`, tidak menghitung ulang:
   sandblasting vs sweepblasting = 0,54, di atas ambang 0,45), dan ukuran dicocokkan utuh
   (`elbow 2` tidak menarik 12, 2,5, 1/2, 2 1/2, 2-1/2, atau 2½; `1,5` = `1.5`; `sch40` =
   `Sch. 40` = `SCH-40`; `no 2` = `No.2`). Bilangan campuran `2 1/2` ditahan utuh sebagai satu
-  kata. Lewat `pencarian.bangun(toleran=False)` -- kotak cari katalog tidak berubah. Di mode
+  kata. Lewat `pencarian.bangun(toleran=False)` -- sejak 9 November 2026 kotak cari Katalog
+  dan Material juga memakai mode ini (trigram menarik hasil yang mirip tapi bukan barangnya;
+  keluhan "hasil kebanyakan/tercampur"). Tidak ada pemanggil yang masih `toleran=True`, tapi
+  ekstensi pg_trgm dan index GIN-nya (`ensure_pencarian_index()`) belum dibuang. Di mode
   ini kata kunci tidak dipotong 8 kata (memotong = melonggarkan); panjangnya dibatasi 200
   karakter di router (422).
 - **Angka yang ditampilkan selalu angka yang tertulis di dokumen.** Patokan dan kalimat

@@ -80,7 +80,7 @@ def _build_where(
     # tanpa tahu itu isi kolom kategori atau kolom uraian. Nama kapal & perusahaan sengaja
     # TIDAK ikut -- keduanya sudah punya dropdown sendiri, dan kalau ikut tercari maka
     # mengetik nama kapal akan menarik seluruh baris kapal itu dan menenggelamkan yang dicari.
-    cari = pencarian.bangun(search, KOLOM_CARI_KATALOG)
+    cari = pencarian.bangun(search, KOLOM_CARI_KATALOG, toleran=False)
     if cari:
         clauses.append(cari.kondisi)
         params.update(cari.params)

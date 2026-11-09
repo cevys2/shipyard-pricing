@@ -158,13 +158,15 @@ def test_tanpa_kata_kunci_urutannya_tetap_alfabetis():
     assert _cari("") == ["Cat Epoxy", "Majun", "Zinc Anode"]
 
 
-def test_salah_ketik_dimaafkan():
+def test_salah_ketik_tidak_dimaafkan_di_material():
+    """Kotak cari Material ketat sejak 9 November 2026: trigram menarik hasil yang mirip
+    tapi bukan barangnya. Salah ketik = nol hasil, disengaja."""
     if not pencarian.trgm_siap():
-        pytest.skip("pg_trgm tidak terpasang di DB tes")
+        pytest.skip("pg_trgm tidak terpasang -- tes ini tidak membuktikan apa pun tanpanya")
     _simpan("Gasket Karet", spesifikasi="tebal 3 mm")
 
-    assert _cari("gaskit") == ["Gasket Karet"]
-    assert _cari("gasket karett") == ["Gasket Karet"]
+    assert _cari("gasket") == ["Gasket Karet"]
+    assert _cari("gaskit") == []
 
 
 def test_kata_pendek_tidak_ikut_fuzzy():

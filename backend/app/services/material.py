@@ -105,7 +105,7 @@ def _build_where(
     if satuan and satuan != "Semua":
         clauses.append("sd.satuan = :satuan")
         params["satuan"] = satuan
-    cari = pencarian.bangun(search, _KOLOM_CARI)
+    cari = pencarian.bangun(search, _KOLOM_CARI, toleran=False)
     if cari:
         clauses.append(cari.kondisi)
         params.update(cari.params)
@@ -219,7 +219,7 @@ def filter_options(
             if key != "satuan" and satuan_n:
                 clauses.append("sd.satuan = :satuan")
                 params["satuan"] = satuan_n
-            cari = pencarian.bangun(search, _KOLOM_CARI)
+            cari = pencarian.bangun(search, _KOLOM_CARI, toleran=False)
             if cari:
                 clauses.append(cari.kondisi)
                 params.update(cari.params)
