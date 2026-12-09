@@ -19,6 +19,9 @@ type EditRow = {
   harga: number;
   keterangan: string;
   induk: string;
+  /** False kalau kolom Jumlah baris ini kosong di berkasnya (baris "Included", tarif
+   *  bersyarat). Barisnya tetap disimpan, cuma tidak ikut total di bawah tabel. */
+  ikutJumlah: boolean;
 };
 
 let counter = 0;
@@ -37,6 +40,7 @@ function fromParsed(items: DockingImportPreview["induk"]): EditRow[] {
     harga: it.harga,
     keterangan: it.keterangan || "",
     induk: it.induk_uraian || "",
+    ikutJumlah: it.ikut_jumlah ?? true,
   }));
 }
 
@@ -49,10 +53,16 @@ const emptyRow = (): EditRow => ({
   harga: 0,
   keterangan: "",
   induk: "",
+  // Baris tambahan manual: orangnya sendiri yang mengetik harganya, jadi dianggap ikut.
+  ikutJumlah: true,
 });
 
 /** Nilai satu baris. Volume kosong dihitung 1 x harga, sama dengan sisi backend. */
 const nilaiBaris = (r: EditRow) => (r.volume ?? 1) * (r.harga || 0);
+
+/** Total yang sama dengan TOTAL di berkas: cuma baris yang di berkasnya punya angka Jumlah.
+ *  Aturannya dari backend (`ikut_jumlah`, docking_parser.py) -- di sini tidak ditebak ulang. */
+const totalIkut = (rows: EditRow[]) => rows.filter((r) => r.ikutJumlah).reduce((s, r) => s + nilaiBaris(r), 0);
 
 export default function DockingImportPanel({ token, onImported }: Props) {
   const [sheetName, setSheetName] = useState("");
@@ -375,7 +385,13 @@ function EditTable({
                     />
                     {r.harga <= 0 && <span className="block text-[10px] text-red-500">harga wajib &gt; 0</span>}
                   </td>
-                  <td className="px-2 py-2 text-right font-medium text-slate-700">{formatRp(nilaiBaris(r))}</td>
+                  <td
+                    className={`px-2 py-2 text-right font-medium ${r.ikutJumlah ? "text-slate-700" : "text-slate-400"}`}
+                    title={r.ikutJumlah ? undefined : "Kolom Jumlah baris ini kosong di berkas, jadi tidak ikut total"}
+                  >
+                    {formatRp(nilaiBaris(r))}
+                    {!r.ikutJumlah && <span className="block text-[10px] font-normal">tidak dijumlah di berkas</span>}
+                  </td>
                   {adaKeterangan && (
                     <td className="px-1 py-1">
                       <input
@@ -403,7 +419,14 @@ function EditTable({
               Menjumlahkan harga satuan berarti menambahkan Rp/m2 ke Rp/hari ke Rp/kali --
               angka yang selalu tampil tapi tidak pernah berarti apa-apa. */}
           <p className="border-t border-slate-100 px-2 py-2 text-right text-xs font-semibold text-slate-600">
-            Nilai (Σ vol × harga): {formatRp(rows.reduce((s, r) => s + nilaiBaris(r), 0))}
+            Nilai (Σ vol × harga): {formatRp(totalIkut(rows))}
+            {rows.some((r) => !r.ikutJumlah) && (
+              <span className="block font-normal text-slate-400">
+                {rows.filter((r) => !r.ikutJumlah).length} baris tidak dijumlah di berkas (
+                {formatRp(rows.filter((r) => !r.ikutJumlah).reduce((s, r) => s + nilaiBaris(r), 0))}) tidak ikut total, tetap
+                disimpan sebagai acuan harga
+              </span>
+            )}
           </p>
         </div>
       )}

@@ -597,8 +597,24 @@ def parse_sheet(values, sheet_name):
 
         is_tambahan = 'tambahan' in keterangan_val.lower()
 
+        # Apakah baris ini IKUT dijumlahkan di berkasnya sendiri. Baris "Included biaya
+        # docking 4 hari pertama", "Total Biaya Lihat Realisasi", dan tarif bersyarat (Keel
+        # block, "Repair Propeller Blade jika terjadi kerusakan") punya harga satuan tapi
+        # kolom Jumlah-nya KOSONG -- dan memang tidak ikut TOTAL di berkas. Menjumlahkan
+        # semuanya bikin angka di layar impor melebihi TOTAL berkas: Jeeva Samudera
+        # 423.133.000 lawan 400.000.000 (keluhan Lutfi, 9 Desember 2026).
+        #
+        # Sengaja dibaca dari KOLOM JUMLAH, bukan dari daftar kata seperti "included":
+        # berkasnya sendiri yang memutuskan, jadi tidak ada aturan kata kunci yang bisa
+        # bertabrakan. Barisnya tetap disimpan -- harga satuannya acuan yang sah -- cuma
+        # tidak ikut total di layar impor. Berkas tanpa kolom Jumlah sama sekali: semua
+        # baris ikut, karena tidak ada yang bisa dibaca.
+        kolom_jumlah = [c for c in (harga_utama_jumlah_col, harga_tambahan_jumlah_col) if c is not None]
+        ikut_jumlah = (not kolom_jumlah) or any(get_num(c) for c in kolom_jumlah)
+
         item = {
             'row': ri + 1,
+            'ikut_jumlah': ikut_jumlah,
             'kategori': current_category,
             'uraian': uraian_text,
             'volume_satuan': volume_satuan,
