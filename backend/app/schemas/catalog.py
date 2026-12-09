@@ -126,6 +126,9 @@ class DockingParsedItem(BaseModel):
     # Tanpa lapangan ini response_model menyaring rantai induk dari docking_parser, dan
     # semua baris impor docking masuk tanpa konteks (impor KMP. GILIMANUK 5 Oktober 2026).
     induk_uraian: str | None = None
+    # False kalau kolom Jumlah baris ini kosong di berkas (baris "Included", tarif
+    # bersyarat). Layar impor tidak memasukkannya ke total; barisnya tetap disimpan.
+    ikut_jumlah: bool = True
 
 
 class DockingImportPreview(BaseModel):

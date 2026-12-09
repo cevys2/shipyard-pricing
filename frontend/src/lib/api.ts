@@ -635,6 +635,8 @@ export type DockingParsedItem = {
   volume: number | null;
   satuan: string | null;
   induk_uraian: string | null;
+  // False kalau kolom Jumlah baris ini kosong di berkas: tidak ikut total di layar impor.
+  ikut_jumlah: boolean;
 };
 
 export type DockingImportPreview = {

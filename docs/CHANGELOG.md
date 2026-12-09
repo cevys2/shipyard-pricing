@@ -8,6 +8,25 @@ langsung di GitHub.
 
 ---
 
+## 9 Desember 2026 — Total di layar Impor Laporan Docking sama dengan TOTAL berkas
+
+**Baris yang kolom Jumlah-nya kosong di Excel tidak lagi ikut total di bawah tabel impor.**
+Contohnya baris "Included biaya docking 4 hari pertama", "Total Biaya Lihat Realisasi", dan
+tarif seperti Keel Block. Sebelumnya impor Biaya Docking Jeeva Samudera menunjukkan
+Rp 423.133.000, padahal TOTAL di berkasnya Rp 400.000.000.
+
+Aturannya cuma satu dan dibaca dari berkasnya sendiri: yang ikut total hanya baris yang punya
+angka di kolom Jumlah. Tidak ada daftar kata kunci. Barisnya **tetap disimpan** sebagai acuan
+harga; di layar impor nilainya tampil abu-abu bertanda "tidak dijumlah di berkas", dan di bawah
+total tertulis berapa baris dan berapa rupiah yang tidak ikut. Berkas tanpa kolom Jumlah sama
+sekali: semua baris ikut, sama seperti dulu.
+
+Dicoba ke tujuh berkas asli dan totalnya sama dengan berkas: Jeeva 400 jt, Prana 501,4 jt,
+Celestia 457,5 jt, El Aleph 2025 388,5 jt dan 2026 441 jt. Tidak ada yang berubah di data yang
+sudah tersimpan, di layar Katalog, atau di Analitik.
+
+---
+
 ## 26 Oktober 2026 — Bandingkan Kapal bisa disaring per jenis dan per tahun
 
 **Dua pilihan baru di atas tabel Bandingkan: Jenis Kapal dan Tahun.** Sebelumnya semua tahun
