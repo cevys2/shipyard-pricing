@@ -103,7 +103,7 @@ export default function MaterialCatalogPanel({ auth }: Props) {
   return (
     <div>
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-        <div className="flex flex-wrap items-center gap-3">
+        <div className="flex w-full flex-wrap items-center gap-3">
           {TAMPILKAN.jenisSelainBahan && (
             <div className="flex rounded-lg border border-slate-300 bg-white p-0.5">
               {JENIS_SUMBER_DAYA.map((j) => (
@@ -122,7 +122,7 @@ export default function MaterialCatalogPanel({ auth }: Props) {
               ))}
             </div>
           )}
-          <div className="relative w-72">
+          <div className="relative w-full lg:w-72">
             <Search size={15} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
             <input
               placeholder="Cari nama/spesifikasi..."
@@ -147,7 +147,7 @@ export default function MaterialCatalogPanel({ auth }: Props) {
 
       {stats && (
         <div
-          className={`mb-6 grid grid-cols-1 gap-4 sm:grid-cols-2 ${adaPembelian ? "xl:grid-cols-4" : "xl:grid-cols-2"}`}
+          className={`mb-4 grid grid-cols-2 gap-2.5 lg:mb-6 lg:gap-4 ${adaPembelian ? "xl:grid-cols-4" : "xl:grid-cols-2"}`}
         >
           <KpiCard title={`Total ${JUDUL[jenis].replace("Katalog ", "")}`} value={String(stats.total_material)} accent />
           {adaPembelian && <KpiCard title="Total Supplier" value={String(stats.total_supplier)} />}
@@ -207,13 +207,13 @@ export default function MaterialCatalogPanel({ auth }: Props) {
 function KpiCard({ title, value, accent }: { title: string; value: string; accent?: boolean }) {
   return (
     <div
-      className="rounded-xl border border-slate-200 p-5 shadow-sm"
+      className="rounded-xl border border-slate-200 px-3.5 py-3 shadow-sm lg:p-5"
       style={accent ? { background: "var(--marine)" } : { background: "white" }}
     >
       <p className={`text-xs font-semibold uppercase tracking-wide ${accent ? "text-blue-100" : "text-slate-500"}`}>
         {title}
       </p>
-      <p className={`mt-2 font-display text-3xl font-bold ${accent ? "text-white" : "text-slate-900"}`}>{value}</p>
+      <p className={`mt-1 font-display text-xl font-bold lg:mt-2 lg:text-3xl ${accent ? "text-white" : "text-slate-900"}`}>{value}</p>
     </div>
   );
 }

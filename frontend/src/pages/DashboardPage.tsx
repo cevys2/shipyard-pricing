@@ -1,5 +1,5 @@
 import { lazy, Suspense, useCallback, useEffect, useMemo, useState } from "react";
-import { ArrowLeft, FileText, LayoutGrid, LogOut, Package, Scale, Search, TrendingUp, Upload } from "lucide-react";
+import { ArrowLeft, FileText, LayoutGrid, LogOut, Package, Scale, Search, SlidersHorizontal, TrendingUp, Upload } from "lucide-react";
 import {
   api,
   PORTAL_URL,
@@ -44,6 +44,8 @@ export default function DashboardPage({ auth, onLogout }: Props) {
   const [rows, setRows] = useState<CatalogRow[]>([]);
   const [stats, setStats] = useState<CatalogStats | null>(null);
   const [loading, setLoading] = useState(true);
+  /** Cuma berpengaruh di layar HP; di laptop filternya selalu tampil. */
+  const [filterTerbuka, setFilterTerbuka] = useState(false);
   const [importMsg, setImportMsg] = useState("");
   const [importMode, setImportMode] = useState<"docking" | "repair" | "flat">("docking");
 
@@ -118,20 +120,24 @@ export default function DashboardPage({ auth, onLogout }: Props) {
     }
   }
 
-  const navItems: { key: Tab; label: string; icon: typeof LayoutGrid }[] = [
-    { key: "view", label: "Dashboard & Data", icon: LayoutGrid },
+  /** `pendek` dipakai menu bawah di HP: lima label harus muat sebaris di layar 360px. */
+  const navItems: { key: Tab; label: string; pendek: string; icon: typeof LayoutGrid }[] = [
+    { key: "view", label: "Dashboard & Data", pendek: "Data", icon: LayoutGrid },
     // Tepat di bawah katalog: dibuka sambil menyusun penawaran, untuk item yang harganya
     // tidak diingat. Terbuka untuk semua yang login, sama seperti endpoint-nya.
-    ...(TAMPILKAN.hargaWajar ? [{ key: "harga" as const, label: "Harga Wajar", icon: Scale }] : []),
-    { key: "material", label: "Katalog Material", icon: Package },
+    ...(TAMPILKAN.hargaWajar ? [{ key: "harga" as const, label: "Harga Wajar", pendek: "Harga", icon: Scale }] : []),
+    { key: "material", label: "Katalog Material", pendek: "Material", icon: Package },
     // Struktur Biaya (AHSP) disembunyikan 27 Oktober 2026 atas permintaan Lutfi. AhspPanel,
     // endpoint /ahsp, dan datanya tetap ada. Membukanya lagi = kembalikan baris ini, khusus
     // admin (seluruh /ahsp memakai require_admin):
-    //   ...(auth.role === "admin" ? [{ key: "ahsp" as Tab, label: "Struktur Biaya", icon: Calculator }] : []),
-    { key: "analitik", label: "Analitik", icon: TrendingUp },
-    { key: "biaya", label: "Biaya Docking", icon: FileText },
-    { key: "import", label: "Import Excel", icon: Upload },
+    //   ...(auth.role === "admin" ? [{ key: "ahsp" as Tab, label: "Struktur Biaya", pendek: "Struktur", icon: Calculator }] : []),
+    { key: "analitik", label: "Analitik", pendek: "Analitik", icon: TrendingUp },
+    { key: "biaya", label: "Biaya Docking", pendek: "Biaya", icon: FileText },
+    { key: "import", label: "Import Excel", pendek: "Import", icon: Upload },
   ];
+  const nFilterAktif = ["perusahaan", "kapal", "jenis", "kategori", "tahun", "tipe"].filter(
+    (k) => filters[k] !== "Semua",
+  ).length;
   const judulTab = navItems.find((n) => n.key === tab)?.label ?? "";
 
   const importModes: { key: typeof importMode; label: string }[] = [
@@ -142,7 +148,7 @@ export default function DashboardPage({ auth, onLogout }: Props) {
 
   return (
     <div className="flex min-h-screen">
-      <aside className="flex w-64 flex-col text-white" style={{ background: "var(--ink)" }}>
+      <aside className="hidden w-64 shrink-0 flex-col text-white lg:flex" style={{ background: "var(--ink)" }}>
         <div className="border-b border-white/10 px-5 py-6">
           <div className="flex items-center gap-3">
             <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-white p-1.5">
@@ -197,20 +203,36 @@ export default function DashboardPage({ auth, onLogout }: Props) {
       <div className="flex min-w-0 flex-1 flex-col">
         {/* Tinggi dikunci setinggi versi yang ada kotak carinya, supaya halaman tidak melompat
             2px waktu pindah ke tab yang tidak punya kotak cari. */}
-        <header className="flex min-h-[71px] items-center justify-between border-b border-slate-200 bg-white px-6 py-4">
-          <div className="flex items-center gap-3">
-            <img src={logoFull} alt="PT Dukuh Raya Shipyard" className="h-9 w-auto" />
-            <span className="h-8 w-px bg-slate-200" />
-            <h1 className="font-display text-lg font-bold text-slate-900">{judulTab}</h1>
+        <header className="sticky top-0 z-20 flex flex-wrap items-center justify-between gap-x-3 gap-y-2.5 border-b border-slate-200 bg-white px-4 py-2.5 lg:static lg:min-h-[71px] lg:flex-nowrap lg:px-6 lg:py-4">
+          <div className="flex min-w-0 items-center gap-3">
+            <img src={logoIcon} alt="PT Dukuh Raya Shipyard" className="h-8 w-8 lg:hidden" />
+            <img src={logoFull} alt="PT Dukuh Raya Shipyard" className="hidden h-9 w-auto lg:block" />
+            <span className="hidden h-8 w-px bg-slate-200 lg:block" />
+            <h1 className="truncate font-display text-lg font-bold text-slate-900">{judulTab}</h1>
+          </div>
+          {/* Di HP bilah samping tidak ada, jadi dua tombol ini pindah ke sini. */}
+          <div className="flex shrink-0 items-center gap-1 lg:hidden">
+            <a href={PORTAL_URL} className="flex h-11 items-center gap-1 rounded-lg px-2.5 text-xs font-semibold text-slate-600">
+              <ArrowLeft size={15} />
+              Portal
+            </a>
+            <button
+              type="button"
+              onClick={onLogout}
+              aria-label="Logout"
+              className="flex h-11 w-11 items-center justify-center rounded-lg text-red-600"
+            >
+              <LogOut size={18} />
+            </button>
           </div>
           {/* Kotak ini cuma menyaring tabel katalog jasa. Dulu dia tampil di semua tab, jadi
               di Katalog Material ada dua kotak cari dan yang di atas diam-diam menyaring tab lain. */}
           {tab === "view" && (
-            <div className="relative w-72">
+            <div className="relative w-full lg:w-72">
               <Search size={15} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
               <input
                 placeholder="Cari uraian / kategori pekerjaan..."
-                className="w-full rounded-lg border border-slate-300 py-2 pl-9 pr-3 text-sm outline-none focus:border-slate-400 focus:ring-2 focus:ring-blue-100"
+                className="w-full rounded-lg border border-slate-300 py-2.5 pl-9 pr-3 text-sm outline-none lg:py-2 focus:border-slate-400 focus:ring-2 focus:ring-blue-100"
                 value={filters.search}
                 onChange={(e) => setFilters((f) => ({ ...f, search: e.target.value }))}
               />
@@ -218,9 +240,9 @@ export default function DashboardPage({ auth, onLogout }: Props) {
           )}
         </header>
 
-        <main className="flex-1 p-6">
+        <main className="flex-1 p-4 pb-[calc(5.5rem+env(safe-area-inset-bottom))] lg:p-6">
           {stats && tab === "view" && (
-            <div className="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+            <div className="mb-4 grid grid-cols-2 gap-2.5 lg:mb-6 lg:gap-4 xl:grid-cols-4">
               <KpiCard title="Total Item" value={String(stats.total_item)} accent />
               <KpiCard title="Total Klien" value={String(stats.total_klien)} />
               <KpiCard title="Total Kapal" value={String(stats.total_kapal)} />
@@ -230,7 +252,24 @@ export default function DashboardPage({ auth, onLogout }: Props) {
 
           {filterOpts && tab === "view" && (
             <>
-              <div className="mb-4 grid grid-cols-2 gap-3 lg:grid-cols-3 xl:grid-cols-6">
+              {/* Dibungkus div: `.btn` menang atas `lg:hidden` kalau dipasang di tombolnya langsung. */}
+              <div className="mb-3 lg:hidden">
+                <button
+                  type="button"
+                  onClick={() => setFilterTerbuka((b) => !b)}
+                  aria-expanded={filterTerbuka}
+                  aria-controls="filter-katalog"
+                  className="btn btn-secondary h-11 w-full justify-center text-sm"
+                >
+                  <SlidersHorizontal size={15} />
+                  {filterTerbuka ? "Tutup filter" : "Filter"}
+                  {nFilterAktif > 0 && ` (${nFilterAktif} aktif)`}
+                </button>
+              </div>
+              <div
+                id="filter-katalog"
+                className={`mb-4 grid-cols-2 gap-3 lg:grid lg:grid-cols-3 xl:grid-cols-6 ${filterTerbuka ? "grid" : "hidden"}`}
+              >
                 <FilterSelect
                   label="Klien"
                   value={filters.perusahaan}
@@ -294,7 +333,7 @@ export default function DashboardPage({ auth, onLogout }: Props) {
           {tab === "biaya" && <BiayaDockingPanel token={auth.token} />}
 
           {tab === "import" && (
-            <div className="rounded-xl border border-slate-200 bg-white p-8 shadow-sm">
+            <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm lg:p-8">
               {/* Bentuknya sama dengan pilihan Bahan/Upah/Alat di Katalog Material: satu
                   pilihan aktif dari beberapa, bukan tiga tombol aksi yang berdiri sendiri. */}
               <div className="mb-6 inline-flex flex-wrap rounded-lg border border-slate-300 bg-white p-0.5">
@@ -370,6 +409,32 @@ export default function DashboardPage({ auth, onLogout }: Props) {
           )}
         </main>
       </div>
+
+      {/* Menu bawah untuk HP: terjangkau jempol, dan tabelnya dapat lebar layar penuh. */}
+      <nav
+        aria-label="Menu utama"
+        className="fixed inset-x-0 bottom-0 z-30 flex pb-[env(safe-area-inset-bottom)] lg:hidden"
+        style={{ background: "var(--ink)" }}
+      >
+        {navItems.map(({ key, pendek, icon: Icon }) => (
+          <button
+            key={key}
+            type="button"
+            onClick={() => {
+              setTab(key);
+              window.scrollTo(0, 0);
+            }}
+            aria-current={tab === key ? "page" : undefined}
+            className={`flex min-w-0 flex-1 flex-col items-center gap-1 py-2.5 text-xs ${
+              tab === key ? "font-semibold text-white" : "text-slate-300"
+            }`}
+            style={tab === key ? { background: "var(--marine)" } : undefined}
+          >
+            <Icon size={19} />
+            {pendek}
+          </button>
+        ))}
+      </nav>
     </div>
   );
 }
@@ -377,13 +442,13 @@ export default function DashboardPage({ auth, onLogout }: Props) {
 function KpiCard({ title, value, accent }: { title: string; value: string; accent?: boolean }) {
   return (
     <div
-      className="rounded-xl border border-slate-200 p-5 shadow-sm"
+      className="rounded-xl border border-slate-200 px-3.5 py-3 shadow-sm lg:p-5"
       style={accent ? { background: "var(--marine)" } : { background: "white" }}
     >
       <p className={`text-xs font-semibold uppercase tracking-wide ${accent ? "text-blue-100" : "text-slate-500"}`}>
         {title}
       </p>
-      <p className={`mt-2 font-display text-3xl font-bold ${accent ? "text-white" : "text-slate-900"}`}>{value}</p>
+      <p className={`mt-1 font-display text-2xl font-bold lg:mt-2 lg:text-3xl ${accent ? "text-white" : "text-slate-900"}`}>{value}</p>
     </div>
   );
 }
