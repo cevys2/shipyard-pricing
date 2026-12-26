@@ -943,7 +943,36 @@ export default function EditableMaterialTable({ token, jenis, rows, loading, onC
             Belum ada {ISTILAH[jenis]} yang cocok dengan filter ini.
           </p>
         ) : (
-          <div className="max-h-[560px] overflow-auto">
+          <>
+          {/* Kartu di HP, tabel di layar lebar -- pola yang sama dengan EditableCatalogTable. */}
+          {!editMode && (
+            <ul className="divide-y divide-slate-200 md:hidden">
+              {pagedRows.map((r) => (
+                <li key={r.id} className="flex items-start justify-between gap-3 px-4 py-3">
+                  <div className="min-w-0">
+                    <p className="text-sm font-semibold leading-snug text-slate-900">{r.nama}</p>
+                    {r.spesifikasi && <p className="text-xs text-slate-500">{r.spesifikasi}</p>}
+                    <p className="mt-1 text-base font-bold tabular-nums" style={{ color: "var(--marine)" }}>
+                      {r.harga_satuan != null ? formatMoney(r.harga_satuan, r.mata_uang ?? "IDR") : "-"}
+                      <span className="ml-1 text-xs font-medium text-slate-500">/ {r.satuan}</span>
+                    </p>
+                    <p className="mt-1 text-xs text-slate-600">
+                      {[r.tahun_pembelian, r.supplier_nama, r.nama_kapal].filter(Boolean).join(" · ")}
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setHistoryFor(r)}
+                    className="btn btn-secondary h-11 shrink-0 px-3"
+                  >
+                    <LineChart size={14} />
+                    Riwayat
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
+          <div className={`max-h-[560px] overflow-auto ${editMode ? "" : "hidden md:block"}`}>
             <table className="min-w-full text-left text-sm">
               <thead className="sticky top-0 bg-slate-50 text-xs uppercase text-slate-500">
                 <tr>
@@ -1077,9 +1106,10 @@ export default function EditableMaterialTable({ token, jenis, rows, loading, onC
               </tbody>
             </table>
           </div>
+          </>
         )}
         {rows.length > 0 && (
-          <div className="flex items-center justify-between border-t border-slate-100 px-4 py-3 text-xs text-slate-500">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 px-4 py-3 text-xs text-slate-500">
             <span>
               Menampilkan {currentPage * PAGE_SIZE + 1}-{Math.min(rows.length, (currentPage + 1) * PAGE_SIZE)} dari{" "}
               {rows.length} {ISTILAH[jenis]}

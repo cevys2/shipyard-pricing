@@ -695,7 +695,17 @@ export default function EditableCatalogTable({ token, rows, loading, onChanged }
         ) : rows.length === 0 ? (
           <p className="p-8 text-center text-sm text-slate-400">Tidak ada data yang cocok dengan filter ini.</p>
         ) : (
-          <div className="max-h-[560px] overflow-auto">
+          <>
+          {/* Di HP sembilan kolom tidak muat, jadi tiap baris jadi satu kartu. Mode Edit tetap
+              memakai tabel: menyunting butuh semua kolomnya. */}
+          {!editMode && (
+            <ul className="divide-y divide-slate-200 md:hidden">
+              {pagedRows.map((r) => (
+                <KartuKatalog key={r.id} r={r} />
+              ))}
+            </ul>
+          )}
+          <div className={`max-h-[560px] overflow-auto ${editMode ? "" : "hidden md:block"}`}>
             <table className="min-w-full text-left text-sm">
               <thead className="sticky top-0 bg-slate-50 text-xs uppercase text-slate-500">
                 <tr>
@@ -848,9 +858,10 @@ export default function EditableCatalogTable({ token, rows, loading, onChanged }
               </tbody>
             </table>
           </div>
+          </>
         )}
         {rows.length > 0 && (
-          <div className="flex items-center justify-between border-t border-slate-100 px-4 py-3 text-xs text-slate-500">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 px-4 py-3 text-xs text-slate-500">
             <span>
               Menampilkan {currentPage * PAGE_SIZE + 1}-{Math.min(rows.length, (currentPage + 1) * PAGE_SIZE)} dari{" "}
               {rows.length} baris
@@ -882,6 +893,34 @@ export default function EditableCatalogTable({ token, rows, loading, onChanged }
         )}
       </div>
     </div>
+  );
+}
+
+function KartuKatalog({ r }: { r: CatalogRow }) {
+  const punyaVolume = r.volume !== null && r.volume !== undefined;
+  const satuan = r.satuan || r.volume_satuan;
+  return (
+    <li className="px-4 py-3">
+      {r.induk_uraian && <p className="text-xs leading-snug text-slate-500">Bagian dari: {r.induk_uraian}</p>}
+      <p className="text-sm font-semibold leading-snug text-slate-900">{r.uraian_pekerjaan}</p>
+      <p className="mt-1 text-base font-bold tabular-nums" style={{ color: "var(--marine)" }}>
+        {formatRp(r.harga_satuan)}
+        {satuan && satuan !== "-" && <span className="ml-1 text-xs font-medium text-slate-500">/ {satuan}</span>}
+      </p>
+      <p className="mt-1 text-xs text-slate-600">
+        <span className="font-semibold text-slate-800">{r.nama_kapal}</span> &middot; {r.tahun} &middot;{" "}
+        {r.tipe_perjanjian}
+      </p>
+      <p className="text-xs text-slate-500">
+        {[r.nama_perusahaan, r.kategori_pekerjaan].filter((t) => t && t !== "-").join(" · ")}
+      </p>
+      {punyaVolume && (
+        <p className={`mt-1 text-xs tabular-nums ${volumeMeragukan(r) ? "text-amber-700" : "text-slate-600"}`}>
+          Volume {r.volume} {r.satuan ?? ""} = {formatRp(r.volume! * r.harga_satuan)}
+          {volumeMeragukan(r) && " (volume di dokumen meragukan)"}
+        </p>
+      )}
+    </li>
   );
 }
 

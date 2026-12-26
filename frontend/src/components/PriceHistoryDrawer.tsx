@@ -198,7 +198,7 @@ export default function PriceHistoryDrawer({ token, material, onClose, onChanged
       className="fixed inset-y-0 right-0 left-auto m-0 h-dvh max-h-none w-full max-w-2xl border-0 p-0 backdrop:bg-slate-900/40"
     >
       <aside className="flex h-full w-full flex-col overflow-y-auto bg-white shadow-2xl">
-        <header className="sticky top-0 z-10 border-b border-slate-200 bg-white px-6 py-5">
+        <header className="sticky top-0 z-10 border-b border-slate-200 bg-white px-4 py-4 sm:px-6 sm:py-5">
           <div className="flex items-start justify-between gap-4">
             <div>
               <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">Riwayat Harga</p>
@@ -214,7 +214,7 @@ export default function PriceHistoryDrawer({ token, material, onClose, onChanged
           </div>
         </header>
 
-        <div className="space-y-6 px-6 py-5">
+        <div className="space-y-6 px-4 py-4 sm:px-6 sm:py-5">
           {error && (
             <p className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p>
           )}
@@ -405,7 +405,7 @@ export default function PriceHistoryDrawer({ token, material, onClose, onChanged
                   </div>
                 )}
 
-                <div className="overflow-hidden rounded-xl border border-slate-200">
+                <div className="overflow-x-auto rounded-xl border border-slate-200">
                   <table className="min-w-full text-left text-sm">
                     <thead className="bg-slate-50 text-xs uppercase text-slate-500">
                       <tr>

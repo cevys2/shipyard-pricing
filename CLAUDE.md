@@ -159,6 +159,12 @@ Harga Material, Log Perubahan Data, jenis Upah/Alat/Konsumabel, dan Tempel Kolom
 endpoint, dan datanya tetap ada; `audit_log` tetap ditulis. Empat kartu hitungan di Dashboard sempat
 dibuang lalu dikembalikan sehari kemudian: **Lutfi memakainya, jangan dibuang lagi.**
 
+**Layar HP** (27 Desember 2026). Di bawah `lg` (1024px) bilah samping diganti menu bawah
+(`pendek` di `navItems`); di bawah `md` tabel Katalog dan Material jadi kartu, kecuali di Mode Edit.
+Dibuka lewat browser biasa: Lutfi tidak perlu versi yang dipasang (PWA/APK).
+Ingat `.btn` di `index.css` tidak berada di `@layer`, jadi menang atas `hidden`/`lg:hidden` --
+bungkus tombolnya kalau mau disembunyikan.
+
 Diketahui terbatas:
 
 - **Keluaran pertama: file Biaya Docking** (23 Oktober 2026, tab "Biaya Docking"). Repair list

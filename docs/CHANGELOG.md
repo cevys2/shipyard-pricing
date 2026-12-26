@@ -8,6 +8,14 @@ langsung di GitHub.
 
 ---
 
+## 27 Desember 2026 — enak dibuka di HP
+
+**Di layar HP** menunya pindah ke bawah, filter dilipat di satu tombol, dan tiap baris harga jadi
+satu kartu: nama pekerjaan, harga, kapal, tahun. Mode Edit di HP tetap memakai tabel yang digeser.
+Tampilan di laptop tidak berubah.
+
+---
+
 ## 27 Desember 2026 — kartu hitungan kembali, tab Harga Wajar ditutup
 
 **Empat kartu hitungan di Dashboard kembali** (Total Item, Klien, Kapal, Tahun): ternyata dipakai.

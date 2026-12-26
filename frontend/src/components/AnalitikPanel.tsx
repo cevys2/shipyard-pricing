@@ -335,7 +335,7 @@ export default function AnalitikPanel({ auth }: Props) {
                 <label className="block text-xs font-medium text-slate-600">
                   Jenis Kapal
                   <select
-                    className="mt-1 w-28 rounded-lg border border-slate-300 bg-white px-2 py-2 text-sm"
+                    className="mt-1 block w-28 rounded-lg border border-slate-300 bg-white px-2 py-2 text-sm"
                     value={jenisBanding}
                     onChange={(e) => setJenisBanding(e.target.value)}
                   >
@@ -349,7 +349,7 @@ export default function AnalitikPanel({ auth }: Props) {
                 <label className="block text-xs font-medium text-slate-600">
                   Tahun
                   <select
-                    className="mt-1 w-28 rounded-lg border border-slate-300 bg-white px-2 py-2 text-sm"
+                    className="mt-1 block w-28 rounded-lg border border-slate-300 bg-white px-2 py-2 text-sm"
                     value={tahunBanding}
                     onChange={(e) => setTahunBanding(e.target.value)}
                   >
