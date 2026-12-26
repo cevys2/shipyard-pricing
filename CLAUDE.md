@@ -4,7 +4,7 @@ Aplikasi internal PT Dukuh Raya (galangan kapal, Lombok). Katalog harga jasa, ka
 material, dan analisa harga satuan (AHSP). Dipakai Lutfi, bos, dan kolega (lihat "Siapa
 memakai" di bawah). Dikerjakan solo.
 
-Terakhir diperbarui: 26 Desember 2026.
+Terakhir diperbarui: 27 Desember 2026.
 
 ## Siapa memakai, dan untuk apa (dipastikan 22 Oktober 2026)
 
@@ -150,12 +150,11 @@ sekadar efek campuran kapal. Pertanyaan "pekerjaan ini harganya berapa" dijawab 
 Kalau suatu saat perlu "harga kita naik berapa persen", bandingkan **kapal yang sama** antar
 tahun (like-for-like), jangan menghidupkan lagi median gabungan.
 
-**Dirampingkan 26 Desember 2026** (daftarnya disetujui Lutfi). Lima bagian disembunyikan lewat
-saklar di `frontend/src/lib/tampilan.ts` (`true` = tampil lagi): impor Format Rapi, Tren Harga
-Material, Log Perubahan Data, jenis Upah/Alat/Konsumabel, dan Tempel Kolom Uraian. Kode,
-endpoint, dan datanya tetap ada; `audit_log` tetap ditulis. Empat kartu hitungan di Dashboard
-dibuang, jadi `GET /catalog/stats` tidak punya pemanggil lagi. Endpoint itu sengaja ditinggal
-dulu supaya tab browser yang masih memuat versi lama tidak error waktu deploy.
+**Dirampingkan 26-27 Desember 2026** (disetujui Lutfi). Enam bagian disembunyikan lewat saklar di
+`frontend/src/lib/tampilan.ts` (`true` = tampil lagi): **tab Harga Wajar**, impor Format Rapi, Tren
+Harga Material, Log Perubahan Data, jenis Upah/Alat/Konsumabel, dan Tempel Kolom Uraian. Kode,
+endpoint, dan datanya tetap ada; `audit_log` tetap ditulis. Empat kartu hitungan di Dashboard sempat
+dibuang lalu dikembalikan sehari kemudian: **Lutfi memakainya, jangan dibuang lagi.**
 
 Diketahui terbatas:
 
@@ -241,7 +240,7 @@ Diketahui terbatas:
 - Baris kembar identik di `tabel_katalog_harga` sengaja tidak didedup — tabelnya tidak punya
   kolom kuantitas, jadi tidak ada cara memastikan itu salah input atau dua pekerjaan sungguhan.
 
-### Harga Wajar (22 Oktober 2026)
+### Harga Wajar (22 Oktober 2026; tabnya disembunyikan 27 Desember 2026)
 
 `GET /analitik/harga-wajar?q=...` (`services/harga_wajar.py`) + tab "Harga Wajar"
 (`HargaWajarPanel.tsx`). Baca-saja. Ketik nama pekerjaan, lihat harga satuannya di kapal lain,

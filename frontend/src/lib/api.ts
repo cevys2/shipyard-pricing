@@ -120,6 +120,14 @@ export const api = {
     const qs = q.toString();
     return request<CatalogRow[]>(`/catalog${qs ? `?${qs}` : ""}`, {}, token);
   },
+  stats(token: string, params: Record<string, string | undefined>) {
+    const q = new URLSearchParams();
+    Object.entries(params).forEach(([k, v]) => {
+      if (v && v !== "Semua") q.set(k, v);
+    });
+    const qs = q.toString();
+    return request<CatalogStats>(`/catalog/stats${qs ? `?${qs}` : ""}`, {}, token);
+  },
   filters(token: string, params: Record<string, string | undefined> = {}) {
     const q = new URLSearchParams();
     Object.entries(params).forEach(([k, v]) => {
@@ -663,6 +671,13 @@ export type CatalogRow = {
   satuan: string | null;
   induk_uraian: string | null;
   keterangan: string | null;
+};
+
+export type CatalogStats = {
+  total_item: number;
+  total_klien: number;
+  total_kapal: number;
+  total_tahun: number;
 };
 
 export type FilterOptions = {
