@@ -11,6 +11,8 @@ class Settings(BaseSettings):
     # token at login, shipyard-pricing only verifies it.
     jwt_secret: str
     jwt_algorithm: str = "HS256"
+    # Kolom `apps.key` milik app ini di Portal; dipakai mencocokkan centang "Kelola akses".
+    portal_app_key: str = "shipyard-pricing"
     cors_origins: str = "http://localhost:5173,http://127.0.0.1:5173"
 
     catalog_table: str = "tabel_katalog_harga"

@@ -46,6 +46,37 @@ def kolom_rincian_siap():
     ensure_kategori_table()
 
 
+@pytest.fixture(scope="session", autouse=True)
+def tabel_portal_siap():
+    """Tabel login milik Portal, ditiru dari `ensure_*` di repo dukuh-raya-portal.
+
+    Di produksi ketiganya sudah ada di Postgres yang sama; repo ini cuma membacanya.
+    """
+    with engine.begin() as conn:
+        for ddl in (
+            """CREATE TABLE IF NOT EXISTS users (
+                id SERIAL PRIMARY KEY, username VARCHAR(50) UNIQUE NOT NULL,
+                password_hash TEXT NOT NULL, role VARCHAR(20) NOT NULL DEFAULT 'user')""",
+            """CREATE TABLE IF NOT EXISTS apps (
+                id SERIAL PRIMARY KEY, key VARCHAR(50) UNIQUE NOT NULL, name VARCHAR(100) NOT NULL,
+                description TEXT NOT NULL DEFAULT '', icon VARCHAR(50) NOT NULL DEFAULT 'LayoutGrid',
+                base_url TEXT NOT NULL, is_active BOOLEAN NOT NULL DEFAULT TRUE,
+                sort_order INTEGER NOT NULL DEFAULT 0)""",
+            """CREATE TABLE IF NOT EXISTS user_app_access (
+                id SERIAL PRIMARY KEY, username VARCHAR(50) NOT NULL,
+                app_id INTEGER NOT NULL REFERENCES apps(id) ON DELETE CASCADE,
+                role VARCHAR(20) NOT NULL DEFAULT 'user', UNIQUE (username, app_id))""",
+            """INSERT INTO apps (key, name, base_url) VALUES
+                ('shipyard-pricing', 'Katalog Harga', 'http://localhost:5173'),
+                ('app-lain', 'App Lain', 'http://localhost:5199')
+                ON CONFLICT DO NOTHING""",
+            # Pemilik token di tes-tes endpoint.
+            """INSERT INTO users (username, password_hash, role)
+                VALUES ('tes@contoh.com', 'hash-tes', 'admin') ON CONFLICT DO NOTHING""",
+        ):
+            conn.execute(text(ddl))
+
+
 @pytest.fixture(autouse=True)
 def db_bersih():
     """Kosongkan tabel sebelum tiap tes supaya urutan tes tidak saling memengaruhi."""
