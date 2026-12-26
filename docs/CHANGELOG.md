@@ -8,6 +8,15 @@ langsung di GitHub.
 
 ---
 
+## 27 Desember 2026 — kartu hitungan kembali, tab Harga Wajar ditutup
+
+**Empat kartu hitungan di Dashboard kembali** (Total Item, Klien, Kapal, Tahun): ternyata dipakai.
+
+**Tab Harga Wajar disembunyikan** atas permintaan Lutfi. Tidak ada bagian lain yang memakainya.
+Mencari harga lama tetap bisa lewat kotak cari di Dashboard & Data. Kodenya tetap ada.
+
+---
+
 ## 26 Desember 2026 — layar dirampingkan
 
 Yang jarang dipakai tidak lagi tampil, supaya yang sering dipakai lebih cepat ketemu. Tidak
