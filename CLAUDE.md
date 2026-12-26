@@ -159,10 +159,9 @@ Harga Material, Log Perubahan Data, jenis Upah/Alat/Konsumabel, dan Tempel Kolom
 endpoint, dan datanya tetap ada; `audit_log` tetap ditulis. Empat kartu hitungan di Dashboard sempat
 dibuang lalu dikembalikan sehari kemudian: **Lutfi memakainya, jangan dibuang lagi.**
 
-**Layar HP dan PWA** (27 Desember 2026). Di bawah `lg` (1024px) bilah samping diganti menu bawah
+**Layar HP** (27 Desember 2026). Di bawah `lg` (1024px) bilah samping diganti menu bawah
 (`pendek` di `navItems`); di bawah `md` tabel Katalog dan Material jadi kartu, kecuali di Mode Edit.
-`public/manifest.webmanifest` + ikon membuatnya bisa dipasang dari Chrome Android. Sengaja tanpa
-service worker: tidak ada mode offline, tapi juga tidak ada versi lama yang tersangkut di cache.
+Dibuka lewat browser biasa: Lutfi tidak perlu versi yang dipasang (PWA/APK).
 Ingat `.btn` di `index.css` tidak berada di `@layer`, jadi menang atas `hidden`/`lg:hidden` --
 bungkus tombolnya kalau mau disembunyikan.
 

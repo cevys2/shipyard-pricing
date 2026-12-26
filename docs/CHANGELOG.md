@@ -8,14 +8,11 @@ langsung di GitHub.
 
 ---
 
-## 27 Desember 2026 — enak dipakai di HP, dan bisa dipasang seperti aplikasi
+## 27 Desember 2026 — enak dibuka di HP
 
 **Di layar HP** menunya pindah ke bawah, filter dilipat di satu tombol, dan tiap baris harga jadi
 satu kartu: nama pekerjaan, harga, kapal, tahun. Mode Edit di HP tetap memakai tabel yang digeser.
 Tampilan di laptop tidak berubah.
-
-**Bisa dipasang di HP Android** dari Chrome (menu titik tiga), dengan ikon sendiri dan tanpa bilah
-alamat. Isinya tetap langsung dari server, jadi selalu versi terbaru dan tetap butuh internet.
 
 ---
 
