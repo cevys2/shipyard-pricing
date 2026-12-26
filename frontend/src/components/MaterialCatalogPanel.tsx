@@ -10,6 +10,7 @@ import {
   type MaterialRow,
   type MaterialStats,
   formatTanggal,} from "../lib/api";
+import { TAMPILKAN } from "../lib/tampilan";
 import EditableMaterialTable from "./EditableMaterialTable";
 
 type Props = { auth: AuthUser };
@@ -103,22 +104,24 @@ export default function MaterialCatalogPanel({ auth }: Props) {
     <div>
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-3">
-          <div className="flex rounded-lg border border-slate-300 bg-white p-0.5">
-            {JENIS_SUMBER_DAYA.map((j) => (
-              <button
-                key={j.nilai}
-                type="button"
-                onClick={() => gantiJenis(j.nilai)}
-                aria-pressed={jenis === j.nilai}
-                className={`rounded-md px-3 py-1.5 text-sm font-medium transition ${
-                  jenis === j.nilai ? "text-white" : "text-slate-600 hover:text-slate-900"
-                }`}
-                style={jenis === j.nilai ? { background: "var(--marine)" } : undefined}
-              >
-                {j.label}
-              </button>
-            ))}
-          </div>
+          {TAMPILKAN.jenisSelainBahan && (
+            <div className="flex rounded-lg border border-slate-300 bg-white p-0.5">
+              {JENIS_SUMBER_DAYA.map((j) => (
+                <button
+                  key={j.nilai}
+                  type="button"
+                  onClick={() => gantiJenis(j.nilai)}
+                  aria-pressed={jenis === j.nilai}
+                  className={`rounded-md px-3 py-1.5 text-sm font-medium transition ${
+                    jenis === j.nilai ? "text-white" : "text-slate-600 hover:text-slate-900"
+                  }`}
+                  style={jenis === j.nilai ? { background: "var(--marine)" } : undefined}
+                >
+                  {j.label}
+                </button>
+              ))}
+            </div>
+          )}
           <div className="relative w-72">
             <Search size={15} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
             <input
