@@ -78,6 +78,11 @@ function pesanError(detail: unknown, fallback: string): string {
   return detail ? JSON.stringify(detail) : fallback;
 }
 
+/** Server menolak tokennya: akun dihapus, password diganti, atau tokennya habis. */
+export const SESI_DITOLAK = "dr:sesi-ditolak";
+/** Tokennya sah, tapi akunnya tidak dicentang untuk Katalog Harga di Portal. */
+export const TANPA_AKSES = "dr:tanpa-akses";
+
 async function request<T>(
   path: string,
   options: RequestInit = {},
@@ -100,6 +105,8 @@ async function request<T>(
     const res = await fetch(`${API_BASE}${path}`, { ...options, headers, signal: ac?.signal });
     if (!res.ok) {
       const err = await res.json().catch(() => ({ detail: res.statusText }));
+      if (res.status === 401) window.dispatchEvent(new Event(SESI_DITOLAK));
+      if (res.status === 403 && err.detail?.code === "tanpa_akses") window.dispatchEvent(new Event(TANPA_AKSES));
       throw new Error(pesanError(err.detail, res.statusText));
     }
     return (await res.json()) as T;

@@ -33,8 +33,11 @@ Dulu tercatat "satu pengguna aktif". Ternyata tidak: bos dan kolega juga membuka
   Tombol pakai `.btn .btn-primary/secondary/danger/accent`
   (lihat `frontend/src/index.css`). Ikon `lucide-react`.
 - **Database**: Postgres di Railway (bukan Supabase). Env var `DATABASE_URL`.
-- **Auth**: `backend/app/auth.py` **hanya memverifikasi** JWT — `get_current_user()` dan
-  `require_admin()`. Login dan tabel `users` ada di Portal, repo terpisah, dengan shared JWT
+- **Auth**: `backend/app/auth.py` **hanya memverifikasi** — `get_current_user()` dan
+  `require_admin()`. Selain tanda tangan JWT, tiap permintaan dicocokkan ke tabel Portal di
+  Postgres yang sama (`users`, `apps`, `user_app_access`; cuma dibaca): akun dihapus atau
+  password diganti → 401, belum dicentang di "Kelola akses" → 403 `tanpa_akses`, admin selalu
+  boleh, role diambil dari database. `sidik_password()` harus sama persis dengan milik Portal. Login dan tabel `users` ada di Portal, repo terpisah, dengan shared JWT
   secret. Repo ini tidak punya sistem login sendiri dan tidak membuat tabel `users`.
 - **Deploy**: 2 service Railway (backend root `/backend`, frontend root `/frontend`),
   branch `main`. Cadangan harian ke Backblaze B2 lewat `backup-service/`.
