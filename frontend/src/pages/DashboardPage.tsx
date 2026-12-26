@@ -5,9 +5,9 @@ import {
   PORTAL_URL,
   type AuthUser,
   type CatalogRow,
-  type CatalogStats,
   type FilterOptions,
 } from "../lib/api";
+import { TAMPILKAN } from "../lib/tampilan";
 import EditableCatalogTable from "../components/EditableCatalogTable";
 import DockingImportPanel from "../components/DockingImportPanel";
 import RepairListImportPanel from "../components/RepairListImportPanel";
@@ -41,7 +41,6 @@ export default function DashboardPage({ auth, onLogout }: Props) {
   const [filters, setFilters] = useState(emptyFilters);
   const [filterOpts, setFilterOpts] = useState<FilterOptions | null>(null);
   const [rows, setRows] = useState<CatalogRow[]>([]);
-  const [stats, setStats] = useState<CatalogStats | null>(null);
   const [loading, setLoading] = useState(true);
   const [importMsg, setImportMsg] = useState("");
   const [importMode, setImportMode] = useState<"docking" | "repair" | "flat">("docking");
@@ -62,12 +61,7 @@ export default function DashboardPage({ auth, onLogout }: Props) {
   const refresh = useCallback(async () => {
     setLoading(true);
     try {
-      const [data, st] = await Promise.all([
-        api.catalog(auth.token, queryParams),
-        api.stats(auth.token, queryParams),
-      ]);
-      setRows(data);
-      setStats(st);
+      setRows(await api.catalog(auth.token, queryParams));
     } finally {
       setLoading(false);
     }
@@ -136,7 +130,7 @@ export default function DashboardPage({ auth, onLogout }: Props) {
   const importModes: { key: typeof importMode; label: string }[] = [
     { key: "docking", label: "Laporan Docking" },
     { key: "repair", label: "Repair List / Rincian" },
-    { key: "flat", label: "Format Rapi" },
+    ...(TAMPILKAN.imporFormatRapi ? [{ key: "flat" as const, label: "Format Rapi" }] : []),
   ];
 
   return (
@@ -218,15 +212,6 @@ export default function DashboardPage({ auth, onLogout }: Props) {
         </header>
 
         <main className="flex-1 p-6">
-          {stats && tab === "view" && (
-            <div className="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
-              <KpiCard title="Total Item" value={String(stats.total_item)} accent />
-              <KpiCard title="Total Klien" value={String(stats.total_klien)} />
-              <KpiCard title="Total Kapal" value={String(stats.total_kapal)} />
-              <KpiCard title="Tahun Referensi" value={String(stats.total_tahun)} />
-            </div>
-          )}
-
           {filterOpts && tab === "view" && (
             <>
               <div className="mb-4 grid grid-cols-2 gap-3 lg:grid-cols-3 xl:grid-cols-6">
@@ -369,20 +354,6 @@ export default function DashboardPage({ auth, onLogout }: Props) {
           )}
         </main>
       </div>
-    </div>
-  );
-}
-
-function KpiCard({ title, value, accent }: { title: string; value: string; accent?: boolean }) {
-  return (
-    <div
-      className="rounded-xl border border-slate-200 p-5 shadow-sm"
-      style={accent ? { background: "var(--marine)" } : { background: "white" }}
-    >
-      <p className={`text-xs font-semibold uppercase tracking-wide ${accent ? "text-blue-100" : "text-slate-500"}`}>
-        {title}
-      </p>
-      <p className={`mt-2 font-display text-3xl font-bold ${accent ? "text-white" : "text-slate-900"}`}>{value}</p>
     </div>
   );
 }

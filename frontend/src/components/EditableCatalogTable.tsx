@@ -8,6 +8,7 @@ import {
   type CatalogRowInput,
   type FilterOptions,
 } from "../lib/api";
+import { TAMPILKAN } from "../lib/tampilan";
 import { bacaAngkaUang, parseTsv } from "../lib/tsv";
 
 const PAGE_SIZE = 50;
@@ -101,7 +102,9 @@ export default function EditableCatalogTable({ token, rows, loading, onChanged }
   const [error, setError] = useState("");
 
   const [showAdd, setShowAdd] = useState(false);
-  const [addTab, setAddTab] = useState<"form" | "pasteUraian" | "pasteFull">("pasteUraian");
+  const [addTab, setAddTab] = useState<"form" | "pasteUraian" | "pasteFull">(
+    TAMPILKAN.tempelUraian ? "pasteUraian" : "form",
+  );
   const [addDraft, setAddDraft] = useState<CatalogRowInput>(emptyDraft);
   const [pasteText, setPasteText] = useState("");
   const [pastePreview, setPastePreview] = useState<CatalogRowInput[]>([]);
@@ -447,19 +450,23 @@ export default function EditableCatalogTable({ token, rows, loading, onChanged }
               onChange={(v) => setAddDraft((d) => ({ ...d, harga_satuan: Number(v) || 0 }))}
             />
           </div>
-          <p className="mb-3 text-xs text-slate-500">
-            Kategori/Satuan/Harga default ini dipakai buat semua baris hasil paste kolom Uraian - kalau ada yang beda-beda,
-            perbaiki belakangan lewat Mode Edit / Edit Massal setelah disimpan.
-          </p>
+          {TAMPILKAN.tempelUraian && (
+            <p className="mb-3 text-xs text-slate-500">
+              Kategori/Satuan/Harga default ini dipakai buat semua baris hasil paste kolom Uraian - kalau ada yang beda-beda,
+              perbaiki belakangan lewat Mode Edit / Edit Massal setelah disimpan.
+            </p>
+          )}
 
           <div className="mb-3 flex flex-wrap gap-2">
-            <button
-              type="button"
-              onClick={() => switchAddTab("pasteUraian")}
-              className={`btn btn-sm ${addTab === "pasteUraian" ? "btn-primary" : "btn-secondary"}`}
-            >
-              Tempel Kolom Uraian (drag-fill Excel)
-            </button>
+            {TAMPILKAN.tempelUraian && (
+              <button
+                type="button"
+                onClick={() => switchAddTab("pasteUraian")}
+                className={`btn btn-sm ${addTab === "pasteUraian" ? "btn-primary" : "btn-secondary"}`}
+              >
+                Tempel Kolom Uraian (drag-fill Excel)
+              </button>
+            )}
             <button
               type="button"
               onClick={() => switchAddTab("form")}

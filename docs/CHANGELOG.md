@@ -8,6 +8,24 @@ langsung di GitHub.
 
 ---
 
+## 26 Desember 2026 — layar dirampingkan
+
+Yang jarang dipakai tidak lagi tampil, supaya yang sering dipakai lebih cepat ketemu. Tidak
+ada data yang dihapus.
+
+**Dibuang:** empat kartu hitungan di atas Dashboard (Total Item, Klien, Kapal, Tahun). Tabelnya
+naik ke atas; jumlah baris hasil saringan tetap tertulis di bawah tabel.
+
+**Disembunyikan** (kodenya tetap ada, tinggal dibuka lagi kalau perlu):
+
+- Import Excel, mode "Format Rapi"
+- Analitik, bagian "Tren Harga Material" dan "Log Perubahan Data". Perubahan data tetap
+  dicatat, dan grafik per material tetap ada di tombol Riwayat di Katalog Material.
+- Katalog Material: Upah, Alat, dan Konsumabel
+- Tambah Baris, mode "Tempel Kolom Uraian". Yang tersisa: 1 Baris Manual dan Tempel Lengkap.
+
+---
+
 ## 9 Desember 2026 — Total di layar Impor Laporan Docking sama dengan TOTAL berkas
 
 **Baris yang kolom Jumlah-nya kosong di Excel tidak lagi ikut total di bawah tabel impor.**

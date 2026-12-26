@@ -22,6 +22,7 @@ import {
   type NilaiPekerjaan,
   type TrenMaterial,
 } from "../lib/api";
+import { TAMPILKAN } from "../lib/tampilan";
 
 /** Urutan tetap, tidak pernah diputar-ulang. Lolos validasi keterbacaan buta warna
  * (deutan/protan/tritan) dan kontras terhadap latar putih. Jangan tambah warna ke-7
@@ -75,8 +76,8 @@ export default function AnalitikPanel({ auth }: Props) {
     setError("");
     try {
       const [tm, lg, np] = await Promise.all([
-        api.trenMaterial(auth.token),
-        api.auditLog(auth.token, { limit: 25 }),
+        TAMPILKAN.trenMaterial ? api.trenMaterial(auth.token) : null,
+        TAMPILKAN.logPerubahan ? api.auditLog(auth.token, { limit: 25 }) : [],
         api.nilaiPekerjaan(auth.token),
       ]);
       setNilai(np);
@@ -439,247 +440,251 @@ export default function AnalitikPanel({ auth }: Props) {
       </section>
 
       {/* ---------------- Tren harga material ---------------- */}
-      <section>
-        <h2 className="font-display text-lg font-bold text-slate-900">Tren Harga Material</h2>
-        <p className="mt-1 text-sm text-slate-500">
-          Grafik tren baru terbentuk untuk material yang punya lebih dari satu titik harga.
-        </p>
+      {TAMPILKAN.trenMaterial && (
+        <section>
+          <h2 className="font-display text-lg font-bold text-slate-900">Tren Harga Material</h2>
+          <p className="mt-1 text-sm text-slate-500">
+            Grafik tren baru terbentuk untuk material yang punya lebih dari satu titik harga.
+          </p>
 
-        {material && (
-          <>
-            <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-3">
-              <Kpi label="Material" value={String(material.ringkas.total_material)} />
-              <Kpi label="Total Titik Harga" value={String(material.ringkas.total_titik_harga)} />
-              <Kpi
-                label="Siap Ditampilkan Tren"
-                value={`${material.ringkas.siap_tren} dari ${material.ringkas.total_material}`}
-                accent
-              />
-            </div>
-
-            {material.ringkas.siap_tren === 0 ? (
-              <div className="mt-4 rounded-xl border border-dashed border-slate-300 px-5 py-8 text-center">
-                <p className="text-sm font-medium text-slate-700">Belum ada tren harga material.</p>
-                <p className="mx-auto mt-1 max-w-lg text-sm text-slate-500">
-                  Setiap material baru punya satu titik harga, jadi belum ada yang bisa digambar sebagai
-                  garis. Buka tab <strong>Katalog Material</strong> → tombol <strong>Riwayat</strong> di
-                  baris material → <strong>Tambah Harga</strong> setiap kali ada quotation atau invoice
-                  baru. Grafiknya muncul sendiri begitu satu material punya 2 titik.
-                </p>
+          {material && (
+            <>
+              <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-3">
+                <Kpi label="Material" value={String(material.ringkas.total_material)} />
+                <Kpi label="Total Titik Harga" value={String(material.ringkas.total_titik_harga)} />
+                <Kpi
+                  label="Siap Ditampilkan Tren"
+                  value={`${material.ringkas.siap_tren} dari ${material.ringkas.total_material}`}
+                  accent
+                />
               </div>
-            ) : (
-              <>
-                <div className="mt-4 rounded-xl border border-slate-200 bg-slate-50 p-4">
-                  <div className="flex flex-wrap items-end gap-3">
-                    <label className="block text-xs font-medium text-slate-600">
-                      Supplier
-                      <select
-                        className="mt-1 w-64 rounded-lg border border-slate-300 bg-white px-2 py-2 text-sm"
-                        value={supplierMat}
-                        onChange={(e) => setSupplierMat(e.target.value)}
-                      >
-                        {supplierMatOpts.map((s) => (
-                          <option key={s} value={s}>
-                            {s}
-                          </option>
-                        ))}
-                      </select>
-                    </label>
-                    <p className="pb-2 text-xs text-slate-500">
-                      {kandidatTampil.length} dari {material.kandidat.length} material ditampilkan
-                    </p>
-                  </div>
 
-                  <p className="mt-3 text-xs font-medium text-slate-600">Material</p>
-                  <div className="mt-1.5 flex flex-wrap gap-1.5">
-                    {material.kandidat.map((k) => {
-                      const aktif = pilihMat === null || pilihMat.has(k.id);
-                      return (
-                        <button
-                          key={k.id}
-                          type="button"
-                          aria-pressed={aktif}
-                          onClick={() =>
-                            setPilihMat((prev) => {
-                              const dasar = prev ?? new Set(material.kandidat.map((x) => x.id));
-                              const next = new Set(dasar);
-                              if (next.has(k.id)) next.delete(k.id);
-                              else next.add(k.id);
-                              return next;
-                            })
-                          }
-                          className={`rounded-full border px-2.5 py-1 text-xs transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 ${
-                            aktif
-                              ? "border-transparent bg-slate-800 text-white"
-                              : "border-slate-300 bg-white text-slate-500 hover:border-slate-400"
-                          }`}
-                        >
-                          {k.nama}
-                        </button>
-                      );
-                    })}
-                    {pilihMat !== null && (
-                      <button
-                        type="button"
-                        onClick={() => setPilihMat(null)}
-                        className="rounded-full px-2.5 py-1 text-xs text-slate-500 underline hover:text-slate-800"
-                      >
-                        tampilkan semua
-                      </button>
-                    )}
-                  </div>
-                </div>
-
-                {kandidatTampil.length === 0 && (
-                  <p className="mt-4 rounded-xl border border-dashed border-slate-300 px-5 py-8 text-center text-sm text-slate-500">
-                    Tidak ada material yang cocok dengan pilihan di atas.
+              {material.ringkas.siap_tren === 0 ? (
+                <div className="mt-4 rounded-xl border border-dashed border-slate-300 px-5 py-8 text-center">
+                  <p className="text-sm font-medium text-slate-700">Belum ada tren harga material.</p>
+                  <p className="mx-auto mt-1 max-w-lg text-sm text-slate-500">
+                    Setiap material baru punya satu titik harga, jadi belum ada yang bisa digambar sebagai
+                    garis. Buka tab <strong>Katalog Material</strong> → tombol <strong>Riwayat</strong> di
+                    baris material → <strong>Tambah Harga</strong> setiap kali ada quotation atau invoice
+                    baru. Grafiknya muncul sendiri begitu satu material punya 2 titik.
                   </p>
-                )}
-
-                {grafikMaterial.map(({ mataUang, data, seri }) => (
-                  <div key={mataUang} className="mt-4 rounded-xl border border-slate-200 p-5">
-                    <p className="mb-3 text-sm font-medium text-slate-700">
-                      Harga satuan dalam {mataUang}
-                    </p>
-                    <ResponsiveContainer width="100%" height={300}>
-                      <LineChart data={data} margin={{ top: 5, right: 20, bottom: 5, left: 8 }}>
-                        <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" vertical={false} />
-                        <XAxis dataKey="tahun" tick={{ fontSize: 12, fill: "#64748b" }} tickMargin={8} />
-                        <YAxis
-                          tick={{ fontSize: 12, fill: "#64748b" }}
-                          width={64}
-                          tickFormatter={(v: number) =>
-                            new Intl.NumberFormat("id-ID", { notation: "compact" }).format(v)
-                          }
-                        />
-                        <Tooltip
-                          formatter={(v, n) => [formatMoney(Number(v), mataUang), String(n)]}
-                          contentStyle={{ fontSize: 12, borderRadius: 8, border: "1px solid #e2e8f0" }}
-                        />
-                        <Legend wrapperStyle={{ fontSize: 12, paddingTop: 12 }} />
-                        {seri.map((s, i) => (
-                          <Line
-                            key={s}
-                            type="monotone"
-                            dataKey={s}
-                            name={s}
-                            stroke={WARNA_SERI[i % WARNA_SERI.length]}
-                            strokeWidth={2}
-                            dot={{ r: 3.5, fill: WARNA_SERI[i % WARNA_SERI.length] }}
-                            activeDot={{ r: 5.5 }}
-                            connectNulls
-                          />
-                        ))}
-                      </LineChart>
-                    </ResponsiveContainer>
-                  </div>
-                ))}
-
-                <div className="mt-3 overflow-x-auto rounded-xl border border-slate-200">
-                  <table className="min-w-full text-left text-sm">
-                    <thead className="bg-slate-50 text-xs uppercase text-slate-500">
-                      <tr>
-                        <th className="px-4 py-2.5">Material</th>
-                        <th className="px-4 py-2.5">Spesifikasi</th>
-                        <th className="px-4 py-2.5 text-right">Titik</th>
-                        <th className="px-4 py-2.5 text-right">Harga Awal</th>
-                        <th className="px-4 py-2.5 text-right">Harga Akhir</th>
-                        <th className="px-4 py-2.5 text-right">Perubahan</th>
-                        <th className="px-4 py-2.5">Rentang Beli</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {kandidatTampil.map((k) => (
-                        <tr key={k.id} className="border-t border-slate-100">
-                          <td className="px-4 py-2 font-medium text-slate-800">{k.nama}</td>
-                          <td className="px-4 py-2 font-mono text-xs text-slate-500">
-                            {k.spesifikasi || "-"}
-                          </td>
-                          <td className="px-4 py-2 text-right tabular-nums">{k.n_harga}</td>
-                          <td className="px-4 py-2 text-right tabular-nums text-slate-600">
-                            {formatMoney(k.harga_awal, k.mata_uang)}
-                          </td>
-                          <td className="px-4 py-2 text-right tabular-nums text-slate-800">
-                            {formatMoney(k.harga_akhir, k.mata_uang)}
-                          </td>
-                          <td className="px-4 py-2 text-right tabular-nums">
-                            {k.perubahan_persen == null ? (
-                              <span className="text-slate-400">-</span>
-                            ) : (
-                              <span
-                                className={
-                                  k.perubahan_persen > 0
-                                    ? "font-semibold text-red-700"
-                                    : k.perubahan_persen < 0
-                                      ? "font-semibold text-emerald-700"
-                                      : "text-slate-500"
-                                }
-                              >
-                                {k.perubahan_persen > 0 ? "+" : ""}
-                                {k.perubahan_persen.toFixed(2)}%
-                              </span>
-                            )}
-                          </td>
-                          <td className="px-4 py-2 text-slate-500">
-                            {k.dari} → {k.sampai}
-                            {k.n_mata_uang > 1 && (
-                              <span className="ml-2 rounded bg-amber-100 px-1.5 py-0.5 text-xs text-amber-800">
-                                campur mata uang
-                              </span>
-                            )}
-                          </td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
                 </div>
-              </>
-            )}
-          </>
-        )}
-      </section>
+              ) : (
+                <>
+                  <div className="mt-4 rounded-xl border border-slate-200 bg-slate-50 p-4">
+                    <div className="flex flex-wrap items-end gap-3">
+                      <label className="block text-xs font-medium text-slate-600">
+                        Supplier
+                        <select
+                          className="mt-1 w-64 rounded-lg border border-slate-300 bg-white px-2 py-2 text-sm"
+                          value={supplierMat}
+                          onChange={(e) => setSupplierMat(e.target.value)}
+                        >
+                          {supplierMatOpts.map((s) => (
+                            <option key={s} value={s}>
+                              {s}
+                            </option>
+                          ))}
+                        </select>
+                      </label>
+                      <p className="pb-2 text-xs text-slate-500">
+                        {kandidatTampil.length} dari {material.kandidat.length} material ditampilkan
+                      </p>
+                    </div>
+
+                    <p className="mt-3 text-xs font-medium text-slate-600">Material</p>
+                    <div className="mt-1.5 flex flex-wrap gap-1.5">
+                      {material.kandidat.map((k) => {
+                        const aktif = pilihMat === null || pilihMat.has(k.id);
+                        return (
+                          <button
+                            key={k.id}
+                            type="button"
+                            aria-pressed={aktif}
+                            onClick={() =>
+                              setPilihMat((prev) => {
+                                const dasar = prev ?? new Set(material.kandidat.map((x) => x.id));
+                                const next = new Set(dasar);
+                                if (next.has(k.id)) next.delete(k.id);
+                                else next.add(k.id);
+                                return next;
+                              })
+                            }
+                            className={`rounded-full border px-2.5 py-1 text-xs transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 ${
+                              aktif
+                                ? "border-transparent bg-slate-800 text-white"
+                                : "border-slate-300 bg-white text-slate-500 hover:border-slate-400"
+                            }`}
+                          >
+                            {k.nama}
+                          </button>
+                        );
+                      })}
+                      {pilihMat !== null && (
+                        <button
+                          type="button"
+                          onClick={() => setPilihMat(null)}
+                          className="rounded-full px-2.5 py-1 text-xs text-slate-500 underline hover:text-slate-800"
+                        >
+                          tampilkan semua
+                        </button>
+                      )}
+                    </div>
+                  </div>
+
+                  {kandidatTampil.length === 0 && (
+                    <p className="mt-4 rounded-xl border border-dashed border-slate-300 px-5 py-8 text-center text-sm text-slate-500">
+                      Tidak ada material yang cocok dengan pilihan di atas.
+                    </p>
+                  )}
+
+                  {grafikMaterial.map(({ mataUang, data, seri }) => (
+                    <div key={mataUang} className="mt-4 rounded-xl border border-slate-200 p-5">
+                      <p className="mb-3 text-sm font-medium text-slate-700">
+                        Harga satuan dalam {mataUang}
+                      </p>
+                      <ResponsiveContainer width="100%" height={300}>
+                        <LineChart data={data} margin={{ top: 5, right: 20, bottom: 5, left: 8 }}>
+                          <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" vertical={false} />
+                          <XAxis dataKey="tahun" tick={{ fontSize: 12, fill: "#64748b" }} tickMargin={8} />
+                          <YAxis
+                            tick={{ fontSize: 12, fill: "#64748b" }}
+                            width={64}
+                            tickFormatter={(v: number) =>
+                              new Intl.NumberFormat("id-ID", { notation: "compact" }).format(v)
+                            }
+                          />
+                          <Tooltip
+                            formatter={(v, n) => [formatMoney(Number(v), mataUang), String(n)]}
+                            contentStyle={{ fontSize: 12, borderRadius: 8, border: "1px solid #e2e8f0" }}
+                          />
+                          <Legend wrapperStyle={{ fontSize: 12, paddingTop: 12 }} />
+                          {seri.map((s, i) => (
+                            <Line
+                              key={s}
+                              type="monotone"
+                              dataKey={s}
+                              name={s}
+                              stroke={WARNA_SERI[i % WARNA_SERI.length]}
+                              strokeWidth={2}
+                              dot={{ r: 3.5, fill: WARNA_SERI[i % WARNA_SERI.length] }}
+                              activeDot={{ r: 5.5 }}
+                              connectNulls
+                            />
+                          ))}
+                        </LineChart>
+                      </ResponsiveContainer>
+                    </div>
+                  ))}
+
+                  <div className="mt-3 overflow-x-auto rounded-xl border border-slate-200">
+                    <table className="min-w-full text-left text-sm">
+                      <thead className="bg-slate-50 text-xs uppercase text-slate-500">
+                        <tr>
+                          <th className="px-4 py-2.5">Material</th>
+                          <th className="px-4 py-2.5">Spesifikasi</th>
+                          <th className="px-4 py-2.5 text-right">Titik</th>
+                          <th className="px-4 py-2.5 text-right">Harga Awal</th>
+                          <th className="px-4 py-2.5 text-right">Harga Akhir</th>
+                          <th className="px-4 py-2.5 text-right">Perubahan</th>
+                          <th className="px-4 py-2.5">Rentang Beli</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {kandidatTampil.map((k) => (
+                          <tr key={k.id} className="border-t border-slate-100">
+                            <td className="px-4 py-2 font-medium text-slate-800">{k.nama}</td>
+                            <td className="px-4 py-2 font-mono text-xs text-slate-500">
+                              {k.spesifikasi || "-"}
+                            </td>
+                            <td className="px-4 py-2 text-right tabular-nums">{k.n_harga}</td>
+                            <td className="px-4 py-2 text-right tabular-nums text-slate-600">
+                              {formatMoney(k.harga_awal, k.mata_uang)}
+                            </td>
+                            <td className="px-4 py-2 text-right tabular-nums text-slate-800">
+                              {formatMoney(k.harga_akhir, k.mata_uang)}
+                            </td>
+                            <td className="px-4 py-2 text-right tabular-nums">
+                              {k.perubahan_persen == null ? (
+                                <span className="text-slate-400">-</span>
+                              ) : (
+                                <span
+                                  className={
+                                    k.perubahan_persen > 0
+                                      ? "font-semibold text-red-700"
+                                      : k.perubahan_persen < 0
+                                        ? "font-semibold text-emerald-700"
+                                        : "text-slate-500"
+                                  }
+                                >
+                                  {k.perubahan_persen > 0 ? "+" : ""}
+                                  {k.perubahan_persen.toFixed(2)}%
+                                </span>
+                              )}
+                            </td>
+                            <td className="px-4 py-2 text-slate-500">
+                              {k.dari} → {k.sampai}
+                              {k.n_mata_uang > 1 && (
+                                <span className="ml-2 rounded bg-amber-100 px-1.5 py-0.5 text-xs text-amber-800">
+                                  campur mata uang
+                                </span>
+                              )}
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                </>
+              )}
+            </>
+          )}
+        </section>
+      )}
 
       {/* ---------------- Log perubahan ---------------- */}
-      <section>
-        <h2 className="font-display text-lg font-bold text-slate-900">Log Perubahan Data</h2>
-        <p className="mt-1 text-sm text-slate-500">
-          Siapa menambah, mengubah, atau menghapus data di Katalog Material dan Katalog Harga Jasa.
-        </p>
-        {log.length === 0 ? (
-          <p className="mt-4 rounded-xl border border-dashed border-slate-300 px-5 py-8 text-center text-sm text-slate-500">
-            Belum ada perubahan tercatat. Log mulai terisi dari perubahan berikutnya.
+      {TAMPILKAN.logPerubahan && (
+        <section>
+          <h2 className="font-display text-lg font-bold text-slate-900">Log Perubahan Data</h2>
+          <p className="mt-1 text-sm text-slate-500">
+            Siapa menambah, mengubah, atau menghapus data di Katalog Material dan Katalog Harga Jasa.
           </p>
-        ) : (
-          <div className="mt-4 overflow-hidden rounded-xl border border-slate-200">
-            <table className="min-w-full text-left text-sm">
-              <thead className="bg-slate-50 text-xs uppercase text-slate-500">
-                <tr>
-                  <th className="px-4 py-2.5">Waktu</th>
-                  <th className="px-4 py-2.5">Pengguna</th>
-                  <th className="px-4 py-2.5">Aksi</th>
-                  <th className="px-4 py-2.5">Data</th>
-                  <th className="px-4 py-2.5 text-right">Jumlah</th>
-                </tr>
-              </thead>
-              <tbody>
-                {log.map((r) => (
-                  <tr key={r.id} className="border-t border-slate-100">
-                    <td className="whitespace-nowrap px-4 py-2 text-slate-500">
-                      {new Date(r.dibuat_pada).toLocaleString("id-ID")}
-                    </td>
-                    <td className="px-4 py-2 font-medium text-slate-800">{r.aktor}</td>
-                    <td className="px-4 py-2">
-                      <BadgeAksi aksi={r.aksi} />
-                    </td>
-                    <td className="px-4 py-2 text-slate-600">{LABEL_ENTITAS[r.entitas] ?? r.entitas}</td>
-                    <td className="px-4 py-2 text-right">{r.jumlah}</td>
+          {log.length === 0 ? (
+            <p className="mt-4 rounded-xl border border-dashed border-slate-300 px-5 py-8 text-center text-sm text-slate-500">
+              Belum ada perubahan tercatat. Log mulai terisi dari perubahan berikutnya.
+            </p>
+          ) : (
+            <div className="mt-4 overflow-hidden rounded-xl border border-slate-200">
+              <table className="min-w-full text-left text-sm">
+                <thead className="bg-slate-50 text-xs uppercase text-slate-500">
+                  <tr>
+                    <th className="px-4 py-2.5">Waktu</th>
+                    <th className="px-4 py-2.5">Pengguna</th>
+                    <th className="px-4 py-2.5">Aksi</th>
+                    <th className="px-4 py-2.5">Data</th>
+                    <th className="px-4 py-2.5 text-right">Jumlah</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        )}
-      </section>
+                </thead>
+                <tbody>
+                  {log.map((r) => (
+                    <tr key={r.id} className="border-t border-slate-100">
+                      <td className="whitespace-nowrap px-4 py-2 text-slate-500">
+                        {new Date(r.dibuat_pada).toLocaleString("id-ID")}
+                      </td>
+                      <td className="px-4 py-2 font-medium text-slate-800">{r.aktor}</td>
+                      <td className="px-4 py-2">
+                        <BadgeAksi aksi={r.aksi} />
+                      </td>
+                      <td className="px-4 py-2 text-slate-600">{LABEL_ENTITAS[r.entitas] ?? r.entitas}</td>
+                      <td className="px-4 py-2 text-right">{r.jumlah}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </section>
+      )}
     </div>
   );
 }
