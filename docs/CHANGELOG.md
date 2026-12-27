@@ -8,6 +8,13 @@ langsung di GitHub.
 
 ---
 
+## 27 Desember 2026 — tab Katalog Material ditutup
+
+**Tab Katalog Material disembunyikan** atas permintaan Lutfi, karena jarang dipakai. Data material
+dan riwayat harganya tidak dihapus, dan tabnya bisa dibuka lagi (`frontend/src/lib/tampilan.ts`).
+
+---
+
 ## 27 Desember 2026 — enak dibuka di HP
 
 **Di layar HP** menunya pindah ke bawah, filter dilipat di satu tombol, dan tiap baris harga jadi
