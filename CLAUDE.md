@@ -153,8 +153,9 @@ sekadar efek campuran kapal. Pertanyaan "pekerjaan ini harganya berapa" dijawab 
 Kalau suatu saat perlu "harga kita naik berapa persen", bandingkan **kapal yang sama** antar
 tahun (like-for-like), jangan menghidupkan lagi median gabungan.
 
-**Dirampingkan 26-27 Desember 2026** (disetujui Lutfi). Enam bagian disembunyikan lewat saklar di
-`frontend/src/lib/tampilan.ts` (`true` = tampil lagi): **tab Harga Wajar**, impor Format Rapi, Tren
+**Dirampingkan 26-27 Desember 2026** (disetujui Lutfi). Tujuh bagian disembunyikan lewat saklar di
+`frontend/src/lib/tampilan.ts` (`true` = tampil lagi): **tab Harga Wajar**, **tab Katalog
+Material** (jarang dipakai, kata Lutfi), impor Format Rapi, Tren
 Harga Material, Log Perubahan Data, jenis Upah/Alat/Konsumabel, dan Tempel Kolom Uraian. Kode,
 endpoint, dan datanya tetap ada; `audit_log` tetap ditulis. Empat kartu hitungan di Dashboard sempat
 dibuang lalu dikembalikan sehari kemudian: **Lutfi memakainya, jangan dibuang lagi.**

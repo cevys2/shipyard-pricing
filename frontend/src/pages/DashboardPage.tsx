@@ -126,7 +126,9 @@ export default function DashboardPage({ auth, onLogout }: Props) {
     // Tepat di bawah katalog: dibuka sambil menyusun penawaran, untuk item yang harganya
     // tidak diingat. Terbuka untuk semua yang login, sama seperti endpoint-nya.
     ...(TAMPILKAN.hargaWajar ? [{ key: "harga" as const, label: "Harga Wajar", pendek: "Harga", icon: Scale }] : []),
-    { key: "material", label: "Katalog Material", pendek: "Material", icon: Package },
+    ...(TAMPILKAN.katalogMaterial
+      ? [{ key: "material" as const, label: "Katalog Material", pendek: "Material", icon: Package }]
+      : []),
     // Struktur Biaya (AHSP) disembunyikan 27 Oktober 2026 atas permintaan Lutfi. AhspPanel,
     // endpoint /ahsp, dan datanya tetap ada. Membukanya lagi = kembalikan baris ini, khusus
     // admin (seluruh /ahsp memakai require_admin):

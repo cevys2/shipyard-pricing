@@ -4,11 +4,13 @@
  * Tipenya sengaja `boolean`, bukan `false` harfiah, supaya TypeScript tetap memeriksa kode
  * yang sedang disembunyikan. */
 export const TAMPILKAN: Record<
-  "hargaWajar" | "imporFormatRapi" | "trenMaterial" | "logPerubahan" | "jenisSelainBahan" | "tempelUraian",
+  "hargaWajar" | "katalogMaterial" | "imporFormatRapi" | "trenMaterial" | "logPerubahan" | "jenisSelainBahan" | "tempelUraian",
   boolean
 > = {
   /** Tab Harga Wajar. Disembunyikan 27 Desember 2026 atas permintaan Lutfi. */
   hargaWajar: false,
+  /** Tab Katalog Material. Disembunyikan 27 Desember 2026 atas permintaan Lutfi: jarang dipakai. */
+  katalogMaterial: false,
   /** Tab Import Excel, mode "Format Rapi". */
   imporFormatRapi: false,
   /** Tab Analitik, bagian "Tren Harga Material". Riwayat per material tetap ada di Katalog Material. */
