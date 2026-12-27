@@ -1,6 +1,8 @@
 const API_BASE = import.meta.env.VITE_API_URL ?? "/api";
 export const PORTAL_URL = import.meta.env.VITE_PORTAL_URL ?? "http://localhost:5174";
-const SESSION_TIMEOUT_MS = 10 * 60 * 1000; // 10 menit
+// Disamakan dengan umur token dari Portal (12 jam), supaya cukup login sekali sehari. Token yang
+// sudah tidak berlaku tetap ditolak server di setiap permintaan.
+const SESSION_TIMEOUT_MS = 12 * 60 * 60 * 1000;
 
 export type AuthUser = { username: string; role: string; token: string };
 

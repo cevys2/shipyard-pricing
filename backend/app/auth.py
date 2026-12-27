@@ -29,7 +29,7 @@ def get_current_user(
 ) -> dict:
     """Baca token dari Portal, lalu cocokkan dengan akun dan aksesnya yang SEKARANG.
 
-    Token berlaku 8 jam dan cuma membuktikan siapa yang login. Akun yang dihapus, password
+    Token berlaku 12 jam dan cuma membuktikan siapa yang login. Akun yang dihapus, password
     yang diganti, dan akses yang dicabut di Portal ("Kelola akses") baru terlihat di database
     -- `users`, `apps`, dan `user_app_access` milik Portal, di Postgres yang sama. Repo ini
     cuma membacanya.
